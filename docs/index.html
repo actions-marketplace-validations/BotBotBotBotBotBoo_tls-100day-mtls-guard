@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none';">
+  <title>CertShift — Air-Gapped SC-081 (100-Day TLS) & Chrome clientAuth EKU Removal Auditor</title>
+  <meta name="description" content="Air-gapped CA/B Forum SC-081 (100-day TLS Mar 15, 2027) and Chrome clientAuth EKU removal mTLS auditor for cert-manager, Terraform, NGINX & Envoy.">
+  <link rel="canonical" href="https://botbotbotbotbotboo.github.io/tls-100day-mtls-guard/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CertShift \u2014 SC-081 100-Day TLS & clientAuth EKU Auditor","applicationCategory":"DeveloperApplication","operatingSystem":"Web (Air-Gapped), Linux, macOS, Windows","url":"https://botbotbotbotbotboo.github.io/tls-100day-mtls-guard/","description":"Air-gapped GitHub Action and browser auditor for CA/B Forum SC-081 100-day TLS (Mar 15, 2027) and Sectigo/DigiCert/Chrome clientAuth EKU removal affecting mTLS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #26324a;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --ok: #34d399;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--accent); }
+    .badge.danger { color: var(--danger); border-color: rgba(248,113,113,0.4); }
+    .badge.warn { color: var(--warn); border-color: rgba(251,191,36,0.4); }
+    .badge.ok { color: var(--ok); border-color: rgba(52,211,153,0.4); }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.6vw, 38px); line-height: 1.18; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 24px; color: var(--muted); max-width: 860px; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .card h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 21px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+    .kpi .val.danger { color: var(--danger); }
+    .kpi .val.warn { color: var(--warn); }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input[type="number"], textarea {
+      width: 100%; background: #0d1320; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 13.5px; font-family: var(--mono);
+    }
+    textarea { min-height: 215px; resize: vertical; font-size: 12.5px; line-height: 1.45; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 13.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    button.primary, .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover, .btn.primary:hover { background: #0369a1; }
+    .btn.green { background: #059669; border-color: #34d399; color: #fff; }
+    .btn.green:hover { background: #047857; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; font-family: var(--mono); }
+    .pill.crit { background: rgba(248,113,113,0.16); color: var(--danger); }
+    .pill.high { background: rgba(251,191,36,0.16); color: var(--warn); }
+    pre { background: #090e18; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-family: var(--mono); font-size: 12px; margin: 10px 0 0; color: #cfe8ff; }
+    .cta-box { background: linear-gradient(135deg, rgba(2,132,199,0.16), rgba(5,150,105,0.14)); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 20px 22px; margin-top: 22px; }
+    .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    @media (max-width: 760px) { .cta-grid { grid-template-columns: 1fr; } }
+    .tier { background: rgba(11,15,23,0.75); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .tier .price { font-size: 26px; font-weight: 800; font-family: var(--mono); margin: 4px 0 8px; }
+    .tier ul { margin: 8px 0 14px; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge danger">Sectigo Feb 10 &middot; DigiCert Mar 1 &middot; Chrome Mar 15, 2027: clientAuth EKU Banned</span>
+      <span class="badge warn">CA/B Forum SC-081v3: 100-Day TLS Limit Starts March 15, 2027</span>
+      <span class="badge ok">100% Air-Gapped (CSP: default-src 'none')</span>
+    </div>
+
+    <h1>Survive the March 15, 2027 100-Day TLS &amp; mTLS <code>clientAuth</code> Cutoff</h1>
+    <p class="sub">
+      Between <strong>February 10 and March 15, 2027</strong>, public CAs remove the <code>clientAuth</code> EKU from all public TLS certificates (silently breaking B2B webhooks, VPNs &amp; mTLS on renewal) AND cut maximum TLS validity from 200 days to <strong>100 days</strong> (then <strong>47 days</strong> in 2029). Paste your <code>cert-manager</code> YAML, Terraform, or NGINX/Envoy config below to audit risks offline.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. SC-081 Manual Renewal Explosion Calculator</h2>
+        <div class="row" style="margin-top:0;">
+          <div style="flex:1; min-width:140px;">
+            <label for="calcCerts">Public TLS Certificates Managed</label>
+            <input id="calcCerts" type="number" min="1" max="50000" value="150">
+          </div>
+          <div style="flex:1; min-width:140px;">
+            <label for="calcHrs">Engineer Hours / Manual Renewal</label>
+            <input id="calcHrs" type="number" min="0.25" max="10" step="0.25" value="1">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">2026 (200-Day) / Yr</div>
+            <div class="val" id="kpi200">405 hrs</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Mar 2027 (100-Day)</div>
+            <div class="val warn" id="kpi100">825 hrs</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Mar 2029 (47-Day)</div>
+            <div class="val danger" id="kpi47">1,755 hrs</div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px;">Verified 2027–2029 TLS &amp; mTLS Industry Cutoffs</h2>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Mandate / Authority</th><th>What Breaks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>2027-02-10</code></td><td>Sectigo Public TLS</td><td><span class="pill crit">NO clientAuth EKU</span></td></tr>
+            <tr><td><code>2027-03-01</code></td><td>DigiCert Public TLS</td><td><span class="pill crit">NO clientAuth EKU</span></td></tr>
+            <tr><td><code>2027-03-15</code></td><td>Chrome Policy v1.8</td><td><span class="pill crit">ALL PUBLIC mTLS</span></td></tr>
+            <tr><td><code>2027-03-15</code></td><td>CA/B Ballot SC-081v3</td><td><span class="pill high">100-DAY MAX TLS</span></td></tr>
+            <tr><td><code>2029-03-15</code></td><td>CA/B Ballot SC-081v3</td><td><span class="pill crit">47-DAY / 10D DCV</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>2. Offline cert-manager / NGINX / Terraform Auditor</span>
+          <button type="button" id="btnSample">Load Sample Config</button>
+        </h2>
+        <label for="cfgInput">Paste <code>Certificate</code> YAML, <code>nginx.conf</code>, or <code>acm.tf</code> (never leaves browser memory):</label>
+        <textarea id="cfgInput" spellcheck="false"></textarea>
+        <div class="row">
+          <button type="button" class="primary" id="btnScan">Audit Config Offline</button>
+          <button type="button" id="btnCopyPatch">Copy Safe YAML Patch</button>
+        </div>
+
+        <div id="scanResults" style="margin-top:14px;"></div>
+
+        <label style="margin-top:14px;">SC-081 Safe <code>renewBeforePercentage</code> Patch Preview:</label>
+        <pre id="patchPreview"># Click "Audit Config Offline" to preview your SC-081 &amp; serverAuth-only patch.</pre>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin:0 0 6px; font-size:20px;">Automate Fleet-Wide Jitter Patches &amp; Private PKI mTLS Migration</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">
+        Avoid DNS-01 rate-limit storms when hundreds of GitOps certificates renew simultaneously, and migrate B2B mTLS clients off public CAs before Sectigo (Feb 10) and DigiCert (Mar 1) drop <code>clientAuth</code>. Upgrade to the air-gapped <strong>CertShift Pro CLI</strong> for automated inventory CSVs, deterministic jitter YAML patches, and AWS Private CA Terraform modules.
+      </p>
+      <div class="cta-grid">
+        <div class="tier">
+          <div style="font-weight:700; color:var(--accent);">CertShift Pro CLI — Team License</div>
+          <div class="price">$29 <span style="font-size:13px; color:var(--muted); font-weight:500;">one-time &middot; instant ZIP download</span></div>
+          <ul>
+            <li>Air-gapped Python 3 stdlib CLI (<code>certshift_pro_cli_v1.zip</code>)</li>
+            <li>Generates <code>cert_sc081_inventory.csv</code> &amp; 4-phase zero-downtime runbook</li>
+            <li>Auto-generates <code>renewBeforePercentage</code> (30–36% fleet jitter) YAML patches</li>
+            <li>Includes <code>aws_acmpca</code> Private PKI &amp; ACM DNS-01 Terraform templates</li>
+          </ul>
+          <a id="ctaPro" class="btn primary" href="#" target="_blank" rel="noopener">Get CertShift Pro CLI ($29)</a>
+        </div>
+        <div class="tier">
+          <div style="font-weight:700; color:var(--ok);">CertShift Multi-Cluster PKI &amp; Security Team Pack</div>
+          <div class="price">$149 <span style="font-size:13px; color:var(--muted); font-weight:500;">one-time &middot; unlimited clusters &amp; clients</span></div>
+          <ul>
+            <li>Instant ZIP download (<code>certshift_platform_pack_v1.zip</code>)</li>
+            <li>Includes Pro CLI + GitHub Action + AI Agent <code>SKILL.md</code> + Offline HTML Source</li>
+            <li>White-label rights for security consultancies &amp; platform engineering teams</li>
+            <li>Self-hostable inside air-gapped regulated environments</li>
+          </ul>
+          <a id="ctaPlatform" class="btn green" href="#" target="_blank" rel="noopener">Get Multi-Cluster PKI Pack ($149)</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>CertShift by ShiftOps &middot; Independent Security &amp; PKI Utility (not affiliated with CA/B Forum, Google, DigiCert, or Sectigo).</span>
+      <span>
+        <a id="linkRepo" href="https://github.com/BotBotBotBotBotBoo/tls-100day-mtls-guard" target="_blank" rel="noopener">GitHub Action &amp; SKILL.md</a>
+        &middot;
+        <a href="https://botbotbotbotbotboo.github.io/shiftops/" target="_blank" rel="noopener">ShiftOps Hub</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    window.CERTSHIFT_CONFIG = {
+      PRO_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_OLUN2owze5Ns89m0Aso4IZ5C0yoMAt3EARye41mRrFS",
+      PLATFORM_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_ZuEDCgXaEM9MCFF9cKmH9VrgqmceUiaJHd5Ke1ZQX0f",
+      GITHUB_REPO_URL: "https://github.com/BotBotBotBotBotBoo/tls-100day-mtls-guard"
+    };
+
+    (function () {
+      var SAMPLE_CFG = [
+        'apiVersion: cert-manager.io/v1',
+        'kind: Certificate',
+        'metadata:',
+        '  name: payments-webhook-mtls',
+        'spec:',
+        '  duration: 4320h',
+        '  renewBefore: 720h',
+        '  issuerRef:',
+        '    name: letsencrypt-prod',
+        '    kind: ClusterIssuer',
+        '  usages:',
+        '    - server auth',
+        '    - client auth',
+        '# nginx.conf: ssl_verify_client on;'
+      ].join("\n");
+
+      function updateCalc() {
+        var n = Math.max(1, parseInt(document.getElementById("calcCerts").value || "150", 10));
+        var h = Math.max(0.25, parseFloat(document.getElementById("calcHrs").value || "1"));
+        document.getElementById("kpi200").textContent = Math.round(n * 2.7 * h).toLocaleString("en-US") + " hrs";
+        document.getElementById("kpi100").textContent = Math.round(n * 5.5 * h).toLocaleString("en-US") + " hrs";
+        document.getElementById("kpi47").textContent = Math.round(n * 11.7 * h).toLocaleString("en-US") + " hrs";
+      }
+
+      function escHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function auditCfg() {
+        var txt = document.getElementById("cfgInput").value || "";
+        var lines = txt.split(/\r?\n/);
+        var isPub = /letsencrypt|digicert|sectigo|zerossl|google|acme/i.test(txt);
+        var hits = [];
+
+        for (var i = 0; i < lines.length; i += 1) {
+          var line = lines[i];
+          var dm = /\bduration\s*:\s*["']?(\d+)(h|d)["']?/i.exec(line);
+          if (dm) {
+            var hrs = dm[2].toLowerCase() === "d" ? parseInt(dm[1], 10) * 24 : parseInt(dm[1], 10);
+            if (hrs > 2400) {
+              hits.push({ line: i + 1, sev: "CRITICAL", rule: "SC081_DURATION_OVER_100D", msg: "duration=" + dm[1] + dm[2] + " exceeds 100-day (2400h) SC-081 cap." });
+            }
+          }
+          var rm = /\brenewBefore\s*:\s*["']?(\d+)(h|d)["']?/i.exec(line);
+          if (rm) {
+            hits.push({ line: i + 1, sev: "HIGH", rule: "HARDCODED_RENEWBEFORE", msg: "Hardcoded renewBefore=" + rm[1] + rm[2] + " breaks under 100d/47d validity; switch to renewBeforePercentage." });
+          }
+          if (/client\s+auth|clientAuth/i.test(line) && isPub) {
+            hits.push({ line: i + 1, sev: "CRITICAL", rule: "PUBLIC_CLIENTAUTH_EKU_BAN", msg: "Public CA cert requests clientAuth EKU (removed Feb 10 Sectigo / Mar 1 DigiCert / Mar 15 Chrome)." });
+          }
+          if (/ssl_verify_client\s+(?:on|optional)/i.test(line)) {
+            hits.push({ line: i + 1, sev: "HIGH", rule: "NGINX_MTLS_CA_AUDIT", msg: "NGINX mTLS detected; verify ssl_client_certificate uses Private PKI, not public CAs." });
+          }
+          if (/aws_iam_server_certificate/i.test(line)) {
+            hits.push({ line: i + 1, sev: "HIGH", rule: "MANUAL_IAM_CERT", msg: "Manual IAM server cert will require ~5.5 uploads/yr at 100 days (~12/yr at 47 days)." });
+          }
+        }
+
+        var html = ['<div style="font-size:13.5px; margin-bottom:8px;"><strong>Detected SC-081 / mTLS Risks:</strong> ' + hits.length + '</div>'];
+        if (hits.length > 0) {
+          html.push('<table><thead><tr><th>Line</th><th>Rule</th><th>Severity</th><th>Detail</th></tr></thead><tbody>');
+          for (var j = 0; j < hits.length; j += 1) {
+            var r = hits[j];
+            var cls = r.sev === "CRITICAL" ? "crit" : "high";
+            html.push('<tr><td><code>' + r.line + '</code></td><td><code>' + escHtml(r.rule) + '</code></td><td><span class="pill ' +
+              cls + '">' + escHtml(r.sev) + '</span></td><td>' + escHtml(r.msg) + '</td></tr>');
+          }
+          html.push('</tbody></table>');
+        }
+        document.getElementById("scanResults").innerHTML = html.join("");
+
+        var patch = [
+          'apiVersion: cert-manager.io/v1',
+          'kind: Certificate',
+          'spec:',
+          '  duration: 2160h          # <= 90d (SC-081 100-day safe)',
+          '  renewBeforePercentage: 33 # Scales to 100d & 47d (jitter 30-36% across fleet)',
+          '  usages:',
+          '    - server auth          # Public TLS must be serverAuth-only after Mar 15, 2027',
+          '# Move client auth mTLS to Private PKI (aws_acmpca / Vault PKI / SPIFFE)'
+        ].join("\n");
+        document.getElementById("patchPreview").textContent = patch;
+      }
+
+      function wireLinks() {
+        var cfg = window.CERTSHIFT_CONFIG || {};
+        if (cfg.GITHUB_REPO_URL) { document.getElementById("linkRepo").href = cfg.GITHUB_REPO_URL; }
+        document.getElementById("ctaPro").href = cfg.PRO_CHECKOUT_URL || cfg.GITHUB_REPO_URL || "#";
+        document.getElementById("ctaPlatform").href = cfg.PLATFORM_CHECKOUT_URL || cfg.GITHUB_REPO_URL || "#";
+      }
+
+      document.getElementById("calcCerts").addEventListener("input", updateCalc);
+      document.getElementById("calcHrs").addEventListener("input", updateCalc);
+      document.getElementById("btnSample").addEventListener("click", function () {
+        document.getElementById("cfgInput").value = SAMPLE_CFG;
+        auditCfg();
+      });
+      document.getElementById("btnScan").addEventListener("click", auditCfg);
+      document.getElementById("btnCopyPatch").addEventListener("click", function () {
+        var txt = document.getElementById("patchPreview").textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt); }
+      });
+
+      wireLinks();
+      updateCalc();
+      document.getElementById("cfgInput").value = SAMPLE_CFG;
+      auditCfg();
+    })();
+  </script>
+</body>
+</html>

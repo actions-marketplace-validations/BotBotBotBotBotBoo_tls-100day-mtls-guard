@@ -1,0 +1,39 @@
+name: "CertShift - SC-081 100-Day TLS & mTLS EKU Auditor"
+description: "Air-gapped CI audit for CA/B SC-081 100-day TLS (Mar 15, 2027), cert-manager renewBefore & Chrome clientAuth mTLS ban."
+author: "ShiftOps"
+branding:
+  icon: "lock"
+  color: "purple"
+inputs:
+  path:
+    description: "Directory containing cert-manager YAML, Terraform, NGINX, or Envoy configs"
+    required: false
+    default: "."
+  fail-on-found:
+    description: "Fail workflow if CRITICAL or HIGH SC-081 / clientAuth EKU risks are detected"
+    required: false
+    default: "false"
+  site-url:
+    description: "Optional toolkit URL for summary links"
+    required: false
+    default: "https://botbotbotbotbotboo.github.io/tls-100day-mtls-guard"
+runs:
+  using: "composite"
+  steps:
+    - name: Run air-gapped SC-081 100-Day TLS & clientAuth EKU Audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-found }}
+        INPUT_SITE_URL: ${{ inputs.site-url }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-found"
+        fi
+        python3 -B "${{ github.action_path }}/scripts/audit_tls_sc081.py" \
+          --path "$INPUT_PATH" \
+          --site-url "$INPUT_SITE_URL" \
+          --checkout-29 "https://buy.polar.sh/polar_cl_OLUN2owze5Ns89m0Aso4IZ5C0yoMAt3EARye41mRrFS" \
+          --checkout-149 "https://buy.polar.sh/polar_cl_ZuEDCgXaEM9MCFF9cKmH9VrgqmceUiaJHd5Ke1ZQX0f" \
+          $FLAG

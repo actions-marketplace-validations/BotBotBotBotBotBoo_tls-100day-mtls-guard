@@ -1,0 +1,4 @@
+# CertShift — CA/B SC-081 (100-Day TLS) & Chrome clientAuth EKU Removal Auditor
+- Live Air-Gapped Auditor: https://botbotbotbotbotboo.github.io/tls-100day-mtls-guard/
+- GitHub Action & SKILL.md: https://github.com/BotBotBotBotBotBoo/tls-100day-mtls-guard
+- Cutoffs: Sectigo clientAuth removal 2027-02-10; DigiCert 2027-03-01; Chrome clientAuth ban & SC-081 100-day TLS 2027-03-15.

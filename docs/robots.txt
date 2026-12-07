@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://botbotbotbotbotboo.github.io/tls-100day-mtls-guard/sitemap.xml
